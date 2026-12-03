@@ -1,18 +1,20 @@
 (ns top.kzre.krro.plugin.painting.core.schedule.util
   (:require
-   [top.kzre.krro.canvas.core.layer.transform :as trans]
-   [top.kzre.krro.plugin.painting.core.changes.composite :as composite]
-   [top.kzre.krro.plugin.painting.core.changes.raster-layer]
-   [top.kzre.krro.plugin.painting.core.schedule.protocol :as proto]
-   [taoensso.timbre :as log])
+    [taoensso.timbre :as log]
+    [top.kzre.krro.canvas.core.layer.transform :as trans]
+    [top.kzre.krro.plugin.painting.core.changes.composite :as composite]
+    [top.kzre.krro.plugin.painting.core.changes.raster-layer]
+    [top.kzre.krro.plugin.painting.core.project.canvas :as pc]
+    [top.kzre.krro.plugin.painting.core.schedule.protocol :as proto])
   (:import
-    (java.lang AutoCloseable)
-    [java.util Set]
-    (top.kzre.krro.canvas.core.layer LayerUtils)
-    (top.kzre.krro.plugin.painting.core.changes.composite CompositeChange)
-    (top.kzre.krro.plugin.painting.core.schedule.protocol ILayer)
-    (top.kzre.krro.util.math KMath)
-    [top.kzre.krro.util.tile CanvasUtils]))
+   (java.lang AutoCloseable)
+   [java.util Set]
+   (top.kzre.colorutils.color RGB)
+   (top.kzre.krro.canvas.core.layer LayerUtils)
+   (top.kzre.krro.plugin.painting.core.changes.composite CompositeChange)
+   (top.kzre.krro.plugin.painting.core.schedule.protocol ILayer)
+   (top.kzre.krro.util.math KMath)
+   [top.kzre.krro.util.tile CanvasUtils TiledCanvas]))
 
 (defn dirty-region
   [region transform viewport-w viewport-h tile-size]
@@ -147,3 +149,8 @@
       (catch Throwable t
         (log/error t "painting schedule safe-close failed")
         ))))
+
+(def ^:private empty-rgba (RGB/rgba 0 0 0 0))
+
+(defn empty-canvas []
+  (TiledCanvas. pc/global-tile-size empty-rgba))

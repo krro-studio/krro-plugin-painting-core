@@ -1,12 +1,11 @@
 (ns top.kzre.krro.plugin.painting.core.schedule.context
   "上下文以及预处理"
   (:require
-   [top.kzre.krro.canvas.core.layer.util :as layer-util]
-   [top.kzre.krro.core.util.computing-graph :as cg]
-   [top.kzre.krro.plugin.painting.core.schedule.util :as util]
-   [top.kzre.krro.plugin.painting.core.changes.viewport]
-   [top.kzre.krro.plugin.painting.core.viewport :as vp]
-   [top.kzre.krro.core.util.promise :as promise])
+    [top.kzre.krro.core.util.computing-graph :as cg]
+    [top.kzre.krro.core.util.promise :as promise]
+    [top.kzre.krro.plugin.painting.core.changes.viewport]
+    [top.kzre.krro.plugin.painting.core.schedule.util :as util]
+    [top.kzre.krro.plugin.painting.core.viewport :as vp])
   (:import
     (top.kzre.krro.canvas.core Rect)
     (top.kzre.krro.canvas.core.layer LayerUtils)
