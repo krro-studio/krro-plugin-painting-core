@@ -31,7 +31,7 @@
   store/app-id :new-layer-group
   (fn [cofx [_ record-id]]
     (let [record (:record cofx)]
-      {:dispatch [:oplog/new-layer-group
+      {:dispatch [:oplog/group-selected-layers
                   record-id
                   {:selected-layer-ids (record/selected-layer-ids record)
                    :selected-layer-id (record/selected-layer-id record)}

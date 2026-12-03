@@ -62,7 +62,7 @@
 
 ;; 把 layer-ids 编入新的图层组
 (rf/reg-event-fx
-  store/app-id :oplog/new-layer-group
+  store/app-id :oplog/group-selected-layers
   (fn [cofx [_ record-id
              {:keys [selected-layer-ids
                      selected-layer-id]}
@@ -189,6 +189,7 @@
                layer-transform)]
       {:dispatch [:oplog/log record-id op ctx]})))
 
+
 (rf/reg-event-fx
   store/app-id :oplog/toggle-layer-alpha-lock
   (fn [cofx [_ record-id layer-id ctx]]
@@ -210,3 +211,15 @@
                {:name layer-name}
                layer-transform)]
       {:dispatch [:oplog/log record-id op ctx]})))
+
+(rf/reg-event-fx
+  store/app-id :oplog/set-layer-blend-mode
+  (fn [cofx [_ record-id layer-id blend-mode ctx]]
+    (let [{:keys [layer layer-transform]}
+          (record/layer-context (:record cofx) layer-id)]
+      (when-not (= (layer.core/blend-mode layer) blend-mode)
+        (let [op (changes.layer/layer-metadata-changed-refresh
+                   layer
+                   {:blend-mode blend-mode}
+                   layer-transform)]
+          {:dispatch [:oplog/log record-id op ctx]})))))
