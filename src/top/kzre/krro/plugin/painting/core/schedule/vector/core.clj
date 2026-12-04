@@ -1,16 +1,13 @@
 (ns top.kzre.krro.plugin.painting.core.schedule.vector.core
   (:require
-   [taoensso.timbre :as log]
-   [top.kzre.krro.canvas.vector.core :as vector-layer]
-   [top.kzre.krro.core.util.computing-graph :as cg]
-   [top.kzre.krro.core.util.promise :as promise]
-   [top.kzre.krro.plugin.painting.core.schedule.graph :as graph]
-   [top.kzre.krro.plugin.painting.core.schedule.layer-impl :as layer-impl]
-   [top.kzre.krro.plugin.painting.core.schedule.util :as schedule.util]
-   [top.kzre.krro.canvas.core.layer.core :as layer.core])
-  (:import
-   [java.lang AutoCloseable]
-   (top.kzre.krro.util.tile TiledCanvas)))
+    [taoensso.timbre :as log]
+    [top.kzre.krro.canvas.core.layer.core :as layer.core]
+    [top.kzre.krro.canvas.vector.core :as vector-layer]
+    [top.kzre.krro.core.util.computing-graph :as cg]
+    [top.kzre.krro.core.util.promise :as promise]
+    [top.kzre.krro.plugin.painting.core.schedule.graph :as graph]
+    [top.kzre.krro.plugin.painting.core.schedule.layer-impl :as layer-impl]
+    [top.kzre.krro.plugin.painting.core.schedule.util :as schedule.util]))
 
 (defrecord VectorLayerNode [vector-layer]
   cg/INode
@@ -23,6 +20,7 @@
   (compute [this [{:keys [tile-size viewport-w viewport-h view-dirty-tiles]}]]
     (if (layer.core/visible? vector-layer)
       (let [canvas (schedule.util/empty-canvas)]
+        ;; TODO 缓存光栅化结果，并根据changes 进行失效处理
         (->
           (promise/spawn
             (fn []

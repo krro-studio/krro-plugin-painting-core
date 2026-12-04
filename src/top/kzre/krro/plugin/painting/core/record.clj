@@ -110,6 +110,14 @@
 (defn layers [record]
   (get-in record [:canvas-data :layers]))
 
+(defn get-layer [record layer-id]
+  (let [layers (layers record)]
+    (when-let [layer-path (path/get-path layers layer-id)]
+      (path/get-layer layers layer-path))))
+
+(defn current-layer [record]
+  (when-let [current-layer-id (current-layer-id record)]
+    (get-layer record current-layer-id)))
 
 (defn layer-context [record & [target-layer-id]]
   (let [;; 基础数据

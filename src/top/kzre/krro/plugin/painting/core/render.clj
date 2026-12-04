@@ -23,7 +23,7 @@
 ;; 脏区计算（不变）
 ;; ═══════════════════════════════════════════════
 
-(defn dirty-region
+(defn ^:deprecated dirty-region
   [region transform viewport-w viewport-h tile-size]
   (cond
     (nil? region) nil
@@ -155,7 +155,7 @@
 ;; 提交接口
 ;; ═══════════════════════════════════════════════
 
-(defn render-layers-viewport!
+(defn ^:deprecated render-layers-viewport!
   [task-id ^TiledImage image layers dirties dirty-transform
    viewport viewport-w viewport-h]
   (let [tile-size          (.getTileSize (:canvas image))
@@ -172,19 +172,3 @@
                        dirties combined-transform viewport-dirty-tiles))
     (promise/from-completable-future
       (.submit executor task-id params))))
-
-;; ═══════════════════════════════════════════════
-;; 生命周期
-;; ═══════════════════════════════════════════════
-
-(defn shutdown!
-  "关闭全局合成服务——drain 队列并停止线程池。幂等。"
-  []
-  (.close executor)
-  (.shutdown composite-pool)
-  (try
-    (when-not (.awaitTermination composite-pool 5 TimeUnit/SECONDS)
-      (.shutdownNow composite-pool))
-    (catch InterruptedException e
-      (.interrupt (Thread/currentThread))
-      (.shutdownNow composite-pool))))
