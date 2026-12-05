@@ -122,7 +122,7 @@
 (defn layer-context [record & [target-layer-id]]
   (let [;; 基础数据
         canvas-data (:canvas-data record)
-        layer-id (or target-layer-id (:current-layer-id canvas-data))
+        layer-id (or target-layer-id (current-layer-id record))
         layers (layers record)
 
         ;; 图层信息

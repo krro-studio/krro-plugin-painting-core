@@ -2,6 +2,7 @@ package top.kzre.krro.plugin.painting.core.ops;
 
 
 import top.kzre.krro.util.tile.RLE;
+import top.kzre.krro.util.tile.Tile;
 import top.kzre.krro.util.tile.TiledCanvas;
 
 import java.io.*;
@@ -80,7 +81,13 @@ public final class TiledCanvasIOUtils {
             dos.writeFloat(v);
         }
         Map<Long, float[]> tiles = new HashMap<>();
-        canvas.readTiles(tiles::putAll);
+        canvas.getTiles().forEach(key -> {
+            Tile tile = canvas.getTile(key);
+            if (tile != null) {
+                tiles.put(key, tile.getPixelsSnapshot() );
+            }
+
+        });
         writeTiles(tiles, dirtyTiles, dos);
         dos.flush();
     }

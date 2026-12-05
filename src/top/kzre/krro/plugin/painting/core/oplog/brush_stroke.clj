@@ -12,22 +12,26 @@
 (rf/reg-event-fx
   store/app-id :oplog/brush-stroke
   (fn [cofx [_ record-id layer-id
-             {:keys [stroke canvas]}
+             {:keys [stroke
+                     original-canvas                        ;; 原画布，转移语义
+                     working-canvas                         ;; 工作画布，持有, nil表示在当前图层上进行积累
+                     ]}
              ctx]]
     (let [record (:record cofx)
           {:keys [layer layer-transform]}
           (record/layer-context (:record cofx) layer-id)
-          base-canvas (or canvas (.copy (:canvas layer)))
+          in-canvas (or working-canvas (.copy (:canvas layer)))
+          out-canvas (.copy in-canvas)
           result
-          (brush-core/render-stroke
-            base-canvas stroke
+          (brush-core/render-stroke!
+            original-canvas out-canvas stroke
             (tx-brush-stroke/get-stroke-state record))
-          {rendered-canvas :canvas
-           dirties :dirty-tiles} result
+          {:keys [dirty-tiles]} result
           op (change/make-raster-layer-dirty
-               layer-id
-               base-canvas rendered-canvas
-               dirties layer-transform)]
+               layer-id in-canvas out-canvas
+               dirty-tiles layer-transform)]
+      ;; 释放持有
+      (.close original-canvas)
       ;; 读画布和应用必须立马完成，不然有脏读的问题， 事件合complete-stroke-rendering
       (update
         (oplog/handler cofx [:oplog/log record-id op ctx])

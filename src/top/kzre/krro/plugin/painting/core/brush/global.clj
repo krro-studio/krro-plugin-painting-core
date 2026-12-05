@@ -1,26 +1,27 @@
 (ns top.kzre.krro.plugin.painting.core.brush.global
-  (:require
-    [taoensso.timbre :as log]))
+  (:require [taoensso.timbre :as log]))
 
 
 (defonce default-brush
          {:dab
           {:type :circle}
           ;; 前景色
-          :color        [1 0.25 0.2 1]
+          :color        [1 0.25 0.2 0.7]
           ;; 动力学映射
-          :dynamics     {:radius
-                         [{:sensor :pressure
-                           :curve :linear
-                           :min 0.5 :max 2.0
-                           :mode :multiply}]}
+          :dynamics
+          {:radius
+           [{:sensor :pressure
+             :curve  :linear
+             :min    0.5 :max 2.0
+             :mode   :multiply}]}
+
           ;; DAB 间距
           :spacing      0.1
           :radius       20
           ;:antialias? false
-          :taper-start-px   50
+          :taper-start-px 50
           ;:taper-end-px     50
-          :taper-fields     [:radius]
+          :taper-fields [:radius]
           })
 
 (defonce global-brush (atom default-brush))

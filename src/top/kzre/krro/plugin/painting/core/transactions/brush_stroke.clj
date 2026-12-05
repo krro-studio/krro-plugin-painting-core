@@ -18,7 +18,7 @@
 (def ^:private stroke-rendering-key* ::stroke-rendering)
 (def ^:private stroke-state-key* ::stroke-state)
 
-(defn- begin-stroke [record]
+(defn- reset-stroke-state [record]
   (assoc record stroke-state-key* nil))
 
 (defn- set-stroke-rendering [record]
@@ -56,15 +56,16 @@
 
 (defn kind [] transaction-kind*)
 
-(defn- render-new-stroke
-  [{:keys [rendered-event-count]
+;; TODO,放 reframe处理果然还是很奇怪，并且可能出现失败，换到独立线程工作
+(defn- render-stroke-diff
+  [{:keys [rendered-event-count
+           layer-backup]
     :as tx} new-stroke
-    record canvas-id layer-id]
+    record layer-id
+   force-render?]
   (if (> (.size new-stroke) rendered-event-count)
-    (if (stroke-rendering? record)
-      ;; 如果笔触正在渲染就加笔触，而不进行渲染
-      (let [new-t (assoc tx :stroke new-stroke)]
-        [new-t nil])
+    (if (or (not (stroke-rendering? record))
+            force-render?)
       (let [current-count (.size new-stroke)
             last-count (- current-count rendered-event-count)
             substroke    (.last new-stroke last-count)
@@ -75,38 +76,39 @@
         [new-t
          {:record (set-stroke-rendering record)
           :dispatch [:oplog/brush-stroke
-                     canvas-id layer-id
-                     {:stroke substroke}
-                     {:undo? false}]}]))
+                     (:canvas-id record) layer-id
+                     {:stroke substroke
+                      ;; 原画布，转移语义
+                      :original-canvas (.copy (:canvas layer-backup))
+                      ;; working-canvas 在当前图层画布上进行积累
+                      }
+                     {:undo? false}]}])
+      (let [new-t (assoc tx :stroke new-stroke)]
+        [new-t nil]))
     [tx nil]))
 
 (defn- render-step
   [{:keys [^Stroke stroke]
     :as tx}
-   record layer-event]
-  (let [{:keys [canvas-id layer-id]} (record/layer-context record)
-        pevent     (stroke/->pointer-event layer-event)
+   record layer-id layer-event]
+  (let [pevent     (stroke/->pointer-event layer-event)
         new-stroke (.append stroke pevent)]
-    (render-new-stroke tx new-stroke record canvas-id layer-id)))
+    (render-stroke-diff tx new-stroke record layer-id false)))
 
 (defn- render-finalize
   [{:keys [^Stroke stroke]
-    :as tx} record]
-  (let [{:keys [canvas-id layer-id]} (record/layer-context record)]
-    ;; 只取 efffects 部分
-    (second (render-new-stroke tx stroke record canvas-id layer-id))))
-
-(defn- stroke-dirty?
-  [{:keys [^Stroke stroke
-           rendered-event-count]}]
-  (> (.size stroke) rendered-event-count))
+    :as tx} record layer-id]
+  (second (render-stroke-diff tx stroke record layer-id true)))
 
 
 (defn- commit-stroke-whole [stroke record canvas-backup]
   (let [{:keys [canvas-id layer-id]} (record/layer-context record)]
-    {:dispatch [:oplog/brush-stroke canvas-id layer-id
+    {:record (reset-stroke-state record)
+     :dispatch [:oplog/brush-stroke canvas-id layer-id
                 {:stroke stroke
-                 :canvas canvas-backup}
+                 ;; 单笔提交，直接把备份转移给对方
+                 :original-canvas canvas-backup
+                 :working-canvas (.copy canvas-backup)}
                 {:undo? true}]
      :fx [[:tool/set-command-enabled true]]}))
 
@@ -149,27 +151,21 @@
       [(->BrushStrokeTransaction
          stroke backup 0
          (progressive-renderable? brush-spec))
-       {:record (begin-stroke record)}]))
+       {:record (reset-stroke-state record)}]))
 
   (operate [this op-kind {:keys [layer-event]} record]
     (case op-kind
       :drag
-      (render-step this record layer-event)
+      (render-step this record (layer.core/layer-id layer-backup) layer-event)
       [this nil]))
 
   (commit [this _ record]
     (if (and stroke (> (.size stroke) 0))
       (if progressive?
         ;; 可以渐次渲染的笔触, 无需重新渲染，直接提交
-        (if (stroke-dirty? this)
-          ;; 如果笔触脏，就先把末尾这段也渲染出去，再提交
-          (reframe.util/merge-effects
-            (render-finalize this record)
-            {:dispatch [::commit-transaction (:canvas-id record) layer-backup]})
-          ;; 笔触是干净的就直接提交
-          (commit-stroke-acc
-            record
-            layer-backup))
+        (reframe.util/merge-effects
+          (render-finalize this record (layer.core/layer-id layer-backup))
+          {:dispatch [::commit-transaction (:canvas-id record) layer-backup]})
         ;; 无法渐次渲染的笔触，必须从备份画布重新渲染
         (commit-stroke-whole
           stroke record
