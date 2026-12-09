@@ -48,7 +48,7 @@
      (log/info "redo interceptor")
      (let [{:keys [canvas-id layer-id dirty-tiles snapshot]} new-metadata]
        (let [canvas (snap/read-tiled-canvas snapshot)]
-         (pr/create-raster* layer-id canvas-id canvas))
+         (pr/unchecked-create-raster! layer-id canvas-id canvas))
        (cb)
        (store/dispatch
          [:refresh-canvas canvas-id dirty-tiles])))})

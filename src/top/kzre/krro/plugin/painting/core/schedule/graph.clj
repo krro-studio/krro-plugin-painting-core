@@ -18,6 +18,10 @@
    (top.kzre.krro.core.util.computing_graph ComputingGraph)
    (top.kzre.krro.core.util.diff IDiff)))
 
+;; TODO 缓存和缓存失效,等构造稳定再做
+;; TODO 非线性合成，两级节点图
+;; TODO 漫画，动画领域，依赖于非线性合成
+
 (defn pass-through
   "图层组穿透，目前没有引用图层，先仅根据图层属性进行穿透处理。
    穿透后组可能展开为子图层向量，需要扁平化。"
@@ -82,7 +86,7 @@
 ;; ═══════════════════════════════════════════════
 ;; 连续 normal 分段
 ;; ═══════════════════════════════════════════════
-
+;; TODO 优化构造成多个阶段工作.
 (defn- group-by-blend
   "把原子序列按连续 normal 合成分组。
    非 normal 原子单独成组。

@@ -57,11 +57,13 @@
    vertical-mirror-center               ;; 可选，number? 或 nil
    tiling-enabled])                     ;; 可选，boolean? 或 nil
 
-(defschema :krro.painting/canvas
-               :primary-key :id
-               :spec ::canvas-data                          ;; 利用spec 进行 rdb 约束
-               :not-null [:id :width :height :layers]
-               :defaults {:layers []})
+(defn canvas-table-key [] :krro.painting/canvas)
+
+(defschema (canvas-table-key)
+           :primary-key :id
+           :spec ::canvas-data                          ;; 利用spec 进行 rdb 约束
+           :not-null [:id :width :height :layers]
+           :defaults {:layers []})
 
 (defn make-canvas-data
   [width height & {:keys [id layers current-layer-id brush-tool-id
@@ -150,13 +152,23 @@
      (:current-layer-id cd))))
 
 ;; 持久化多方法.
-(defmulti persistable-layer :type)
-(defmulti persistable-layer! (fn [layer _canvas-id] (:type layer)))
-(defmethod persistable-layer! :default
-  [layer _canvas-id] (persistable-layer layer))
-(defmulti active-layer! (fn [layer _canvas-id] (:type layer)))
+(defmulti ^:deprecated persistable-layer
+          "产生可持久化的图层数据,不产生副作用，避免非托管数据卸载。
+          用于 undo redo 等非数据卸载时期的持久化.
+          对于光栅图层，会把数据挂到侧表，但重复挂不产生问题，直接使用 persistable-layer!
+          更好"
+          :type)
+
+(defmulti persistable-layer!
+          (fn [layer _canvas-id] (:type layer)))
+
+(defmulti active-layer!
+          (fn [layer _canvas-id] (:type layer)))
 
 (defmethod persistable-layer :default [layer] layer)
+
+(defmethod persistable-layer! :default
+  [layer _canvas-id] (persistable-layer layer))
 
 (defmethod active-layer! :default [layer _canvas-id] layer)
 

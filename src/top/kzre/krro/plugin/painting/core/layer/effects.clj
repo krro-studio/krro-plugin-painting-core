@@ -28,7 +28,7 @@
 (rf/reg-fx
   store/app-id :unchecked-create-raster-data
   (fn [_ layer-id canvas-id canvas]
-    (pr/create-raster* layer-id canvas-id canvas)))
+    (pr/unchecked-create-raster! layer-id canvas-id canvas)))
 
 (rf/reg-fx
   store/app-id :record-raster-layer-added

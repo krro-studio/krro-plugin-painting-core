@@ -7,10 +7,9 @@
     [top.kzre.krro.plugin.painting.core.schedule.util :as util]
     [top.kzre.krro.plugin.painting.core.viewport :as vp])
   (:import
-    (top.kzre.krro.canvas.core Rect)
-    (top.kzre.krro.canvas.core.layer LayerUtils)
     (top.kzre.krro.plugin.painting.core.changes.viewport ViewportRefreshed)
-    (top.kzre.krro.util.math KMath)))
+    (top.kzre.krro.util.math KMath Aabb2D)
+    (top.kzre.krro.util.tile CanvasUtils)))
 
 
 (def ^:private default-overflow
@@ -56,7 +55,7 @@
 (defn assoc-full-dirty-tiles
   [{:keys [tile-size viewport-w viewport-h]
     :as ctx}]
-  (let [dirty-tiles (set (LayerUtils/canvasTiles tile-size viewport-w viewport-h))]
+  (let [dirty-tiles (set (CanvasUtils/canvasTiles tile-size viewport-w viewport-h))]
     (assoc ctx :view-dirty-tiles
                dirty-tiles
                :image-dirty-tiles
@@ -100,7 +99,7 @@
               pairs)
 
             clipped
-            (LayerUtils/clipTiles all-view-tiles tile-size
+            (CanvasUtils/clipTiles all-view-tiles tile-size
                                   viewport-w viewport-h)]
         (assoc ctx :view-dirty-tiles clipped)))))
 
@@ -108,8 +107,8 @@
   (let [{:keys [view-matrix
                 image-width image-height]} ctx]
     (if (and image-width image-height view-matrix)
-      (let [^Rect image-aabb (LayerUtils/transformAABB 0 0 image-width image-height view-matrix)
-            ]
+      (let [^Aabb2D image-aabb (-> (Aabb2D. 0 0 image-width image-height)
+                                   (.transform view-matrix))]
         (assoc ctx
           :image-aabb {:min-x (.-minX image-aabb)
                        :min-y (.-minY image-aabb)
@@ -125,7 +124,7 @@
     ;; 否则那块区域永远刷不出新东西。
     (if (and image-aabb (clip? ctx))
       (let [image-clipped-dirty-tiles
-            (LayerUtils/clipTilesAABB
+            (CanvasUtils/clipTilesAABB
               view-dirty-tiles tile-size
               (:min-x image-aabb) (:min-y image-aabb)
               (:max-x image-aabb) (:max-y image-aabb))]

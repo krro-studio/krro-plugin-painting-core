@@ -9,12 +9,11 @@
             [top.kzre.krro.plugin.painting.core.oplog.core]
             [top.kzre.krro.plugin.painting.core.ops.undo :as undo]
             [top.kzre.krro.plugin.painting.core.project.core]
-            [top.kzre.krro.plugin.painting.core.project.raster-layer :as pr]
+            [top.kzre.krro.plugin.painting.core.project.raster-layer]
             [top.kzre.krro.plugin.painting.core.schedule.core]
             ))
 
 (defn init []
-  (plugin/reg-plugin! pr/tiled-canvas-codec-plugin-def)
   (undo/init-undo-hooks!)
   )
 

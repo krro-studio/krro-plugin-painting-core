@@ -6,7 +6,7 @@
          {:dab
           {:type :circle}
           ;; 前景色
-          :color        [1 0.25 0.2 0.7]
+          :color        [0 0 0 1]
           ;; 动力学映射
           :dynamics
           {:radius
@@ -17,11 +17,11 @@
 
           ;; DAB 间距
           :spacing      0.1
-          :radius       20
+          :radius       2.5
           ;:antialias? false
-          :taper-start-px 50
+          ;:taper-start-px 50
           ;:taper-end-px     50
-          :taper-fields [:radius]
+          ;:taper-fields [:radius]
           })
 
 (defonce global-brush (atom default-brush))

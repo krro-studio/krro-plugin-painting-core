@@ -1,72 +1,34 @@
 (ns top.kzre.krro.plugin.painting.core.project.raster-layer
   (:require
-    [top.kzre.krro.canvas.core.layer.core :as lc]
+    [taoensso.timbre :as log]
+    [top.kzre.krro.canvas.core.layer.path :as layer.path]
     [top.kzre.krro.canvas.raster.core]
     [top.kzre.krro.core.core :as kcc]
     [top.kzre.krro.core.project :as proj]
     [top.kzre.krro.core.rdb :refer [defschema]]
-    [top.kzre.krro.plugin.painting.core.project.canvas :as pc]
-    [taoensso.timbre :as log])
-  (:import (java.util HashMap Map Map$Entry)
-           (java.util.function Consumer)
-           (top.kzre.krro.util.tile TiledCanvas)))
+    [top.kzre.krro.plugin.painting.core.project.canvas :as pc])
+  (:import (top.kzre.krro.util.tile TiledCanvas)))
+
+(defn raster-table-key
+  "光栅数据表"
+  [] :krro.painting/raster)
 
 ;; 注册保护键
-(proj/register-protected-key! :krro.painting/raster)
+(proj/register-protected-key! (raster-table-key))
 
 ;; canvas 在侧表，适合直接封装为Java 对象
-(defschema :krro.painting/raster
+(defschema (raster-table-key)
            :primary-key :id
-           :not-null [:canvas-id :data]
+           :not-null [:id :canvas-id :data]
+           ;; 侧表能更好的维持一致性
            :foreign-keys [{:column :canvas-id
-                           :references {:table :krro.painting/canvas
+                           :references {:table (pc/canvas-table-key)
                                         :column :id}
                            :validator (fn [raster-row canvas-row]
                                         (let [layers (:layers canvas-row)]
-                                          (some? (lc/find-layer (:id raster-row) layers))))
+                                          (some? (layer.path/get-path
+                                                   layers (:id raster-row)))))
                            :on-delete :cascade}])
-
-(def tiled-canvas-codec-plugin-def
-  {:type     :krro.plugin/resource-codec
-   :id       :krro.painting/tiled-canvas-codec
-   :resource :krro.painting/tiled-canvas
-   :pred     #(instance? TiledCanvas %)
-   :encoder  (fn [^TiledCanvas c _ctx]
-               (let [tile-size     (.getTileSize c)
-                     default-pixel (.getDefaultPixel c)   ;; float[] 对象，由资源系统自动编码
-                     tiles-atom    (atom {})]
-                 (.readTiles  c
-                             (reify Consumer
-                               (accept [_ tile-map]
-                                 (reset! tiles-atom
-                                         (into {}
-                                               (map (fn [^Map$Entry e]
-                                                      (let [^long key (.getKey e)
-                                                            pixels (.getValue e)   ;; float[]
-                                                            tx (TiledCanvas/unpackTx key)
-                                                            ty (TiledCanvas/unpackTy key)]
-                                                        [[tx ty] pixels])))   ;; 保留 float[]，系统自动编码
-                                               (.entrySet tile-map))))))
-                 {:krro/type     :krro.painting/tiled-canvas
-                  :tile-size     tile-size
-                  :default-pixel default-pixel   ;; float[]
-                  :tiles         @tiles-atom}))
-   :decoder  (fn [m]
-               (let [tile-size (:tile-size m)
-                     ;; 资源系统已保证子节点解码，直接得到 float[]
-                     default-pixel (:default-pixel m)
-                     canvas (TiledCanvas. tile-size default-pixel)
-                     ^Map tiles-map (HashMap.)
-                     expected-len (* tile-size tile-size 4)]
-                 (doseq [[[tx ty] pixels-arr] (:tiles m)]
-                   (when (not= (alength pixels-arr) expected-len)
-                     (throw (ex-info "Tile pixel length mismatch"
-                                     {:expected expected-len
-                                      :actual   (alength pixels-arr)})))
-                   (.put tiles-map (TiledCanvas/pack (int tx) (int ty)) pixels-arr))
-                 (.mergeTiles canvas tiles-map)
-                 canvas))})
-
 
 (defn create-raster!
   "创建光栅数据记录，直接使用给定的 TiledCanvas。"
@@ -74,29 +36,18 @@
   {:pre [(keyword? layer-id)
          (keyword? canvas-id)
          (instance? TiledCanvas canvas)]}
-  (kcc/insert! :krro.painting/raster {:id layer-id :canvas-id canvas-id :data canvas}))
+  (kcc/insert! (raster-table-key) {:id layer-id :canvas-id canvas-id :data canvas}))
 
 (defn delete-raster! [layer-id]
-  (kcc/delete-by-id! :krro.painting/raster layer-id))
+  (kcc/delete-by-id! (raster-table-key) layer-id))
 
-(defn create-raster-empty!
-  "创建光栅图层记录，canvas 为空瓦片画布。。"
-  [layer-id canvas-id]
-  (let [canvas (TiledCanvas. pc/global-tile-size)]
-    (create-raster! layer-id canvas-id canvas)))
-
-(defn create-raster*
-  "无事务保证的直接 swap! 操作（用于特殊场景），canvas 为 TiledCanvas 实例。"
+(defn unchecked-create-raster!
+  "无事务保证的直接 swap! 操作（用于 undo 等非安全状态），canvas 为 TiledCanvas 实例。"
   [layer-id canvas-id ^TiledCanvas canvas]
   {:pre [(keyword? layer-id) (keyword? canvas-id)
          (instance? TiledCanvas canvas)]}
-  (swap! proj/project assoc-in [:krro.painting/raster layer-id]
+  (swap! proj/project assoc-in [(raster-table-key) layer-id]
          {:id layer-id :canvas-id canvas-id :data canvas}))
-
-;; ── 内部获取函数 ────────────────────────────────
-(defn- get-raster!
-  [layer-id]
-  (proj/activate-resource! [:krro.painting/raster layer-id]))
 
 ;; ── 图层持久化与激活 ────────────────────────────
 (defmethod pc/persistable-layer :raster [layer]
@@ -106,11 +57,14 @@
 (defmethod pc/persistable-layer! :raster [layer canvas-id]
   (let [canvas (:canvas layer)
         layer-id (:id layer)]
-    (if (kcc/select-by-id :krro.painting/raster layer-id)
-      (kcc/update-by-id! :krro.painting/raster layer-id #(assoc % :data canvas))
+    (if (kcc/select-by-id (raster-table-key) layer-id)
+      (kcc/update-by-id! (raster-table-key) layer-id #(assoc % :data canvas))
       (create-raster! layer-id canvas-id canvas))
     (dissoc layer :canvas)))
 
+(defn- get-raster!
+  [layer-id]
+  (proj/activate-resource! [(raster-table-key) layer-id]))
 
 (defmethod pc/active-layer! :raster [layer _canvas-id]
   (if (:canvas layer)

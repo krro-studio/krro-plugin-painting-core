@@ -22,7 +22,7 @@
     ;; undo 重新创建raster
     (let [{:keys [layer-id snapshot]} data
           canvas (snap/read-tiled-canvas snapshot)]
-      (pr/create-raster* layer-id canvas-id canvas)))
+      (pr/unchecked-create-raster! layer-id canvas-id canvas)))
 
   (redo-fx! [_ _canvas-id data]
     ;; redo 重新删除 raster

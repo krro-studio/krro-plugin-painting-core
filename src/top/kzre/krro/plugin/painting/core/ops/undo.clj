@@ -176,7 +176,7 @@
 ;; ── 图层删除 ────────────────────────────────────
 (defmethod restore-canvas-state! [:before-undo undo-type-raster-layer-remove] [_ meta]
   (let [canvas (snap/read-tiled-canvas (:snapshot meta))]
-    (pr/create-raster* (:layer-id meta) (:canvas-id meta) canvas)))
+    (pr/unchecked-create-raster! (:layer-id meta) (:canvas-id meta) canvas)))
 
 (defmethod restore-canvas-state! [:after-undo undo-type-raster-layer-remove] [_ meta]
   (let [canvas-id (:canvas-id meta)]
