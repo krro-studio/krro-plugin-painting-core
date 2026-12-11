@@ -1,5 +1,6 @@
 (ns top.kzre.krro.plugin.painting.core.edit.tools)
 
+;; TODO 编辑器层提供注册表.应用层注册.
 (defn tools
   []
   [{:id :brush :name "画笔" :icon "🖌"}

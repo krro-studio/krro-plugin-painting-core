@@ -8,6 +8,7 @@
    (java.lang AutoCloseable)
    (top.kzre.krro.plugin.painting.core.oplog.protocol IOperation)))
 
+;; 保留直接处理器，用于无法接受异步提交的事务直接转发
 (defn handler
   [{:keys [record]}
      [_ record-id

@@ -1,7 +1,6 @@
 (ns top.kzre.krro.plugin.painting.core.edit.dispatch
   (:require
    [top.kzre.krro.core.reframe.core :as rf]
-   [top.kzre.krro.plugin.painting.core.edit.brush :as brush]
    [top.kzre.krro.plugin.painting.core.edit.anchor.state :as anchor]
    [top.kzre.krro.plugin.painting.core.edit.interceptors :refer [tool-context-interceptor]]
    [top.kzre.krro.plugin.painting.core.edit.tool :as tool :refer [cleanup-tool-interceptor]]
@@ -43,7 +42,7 @@
                    (case tool-id
                      ;; 默认状态
                      :anchor (anchor/make-state)
-                     :brush (brush/make-state)
+                     ;:brush (brush/make-state)
                      nil))
          (record/assoc-current-tool tool-id))}))
 

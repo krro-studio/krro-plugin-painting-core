@@ -1,6 +1,8 @@
 (ns top.kzre.krro.plugin.painting.core.edit.tool
   "编辑工具抽象, 两个核心抽象 独占工具+双层分发")
 
+;; TODO 工具是编辑器层的抽象，往外拆
+
 (def ^:private tool-data-key* :tool-data)
 (def ^:private current-tool-key* :current-tool)
 (defn tool-date-key [] tool-data-key*)
@@ -40,15 +42,15 @@
   ([state-clz & {:keys [factory]}]
    {:before
     (fn [context]
-      (let [record (get-in context [:coeffects :record])
-            tool-data (get record (tool-date-key))]
-        (if (and tool-data
-                 (or (nil? state-clz) (not (instance? state-clz tool-data))))
-          ;; 工具存在，并且不是指定类型
-          (do
-            (when (satisfies? IToolData tool-data)
-              (cleanup! tool-data context))
-            (let [new-tool-data (when factory (factory context))]
-              (assoc-in context [:coeffects :record  (tool-date-key)] new-tool-data)))
-          ;; 无旧数据，直接放行
-          context)))}))
+      (let [record (get-in context [:coeffects :record])]
+        (if-let [old-tool-data (get record (tool-date-key))]
+          (let [tool-data? (satisfies? IToolData old-tool-data)
+                specified-type? (instance? state-clz old-tool-data)]
+            (when (and tool-data? (not specified-type?))
+              (cleanup! old-tool-data context))
+            (if specified-type?
+             context
+             (let [new-tool-data (when factory (factory context))]
+               (assoc-in context [:coeffects :record  (tool-date-key)] new-tool-data))))
+          (let [new-tool-data (when factory (factory context))]
+            (assoc-in context [:coeffects :record  (tool-date-key)] new-tool-data)))))}))

@@ -3,7 +3,7 @@
     [top.kzre.krro.plugin.painting.core.edit.effects]
     [top.kzre.krro.plugin.painting.core.edit.viewport]
     [top.kzre.krro.plugin.painting.core.edit.dispatch :as dispatch]
-    [top.kzre.krro.plugin.painting.core.edit.brush]
+
     [top.kzre.krro.plugin.painting.core.edit.vector-brush]
     [top.kzre.krro.plugin.painting.core.edit.commands]
     [top.kzre.krro.plugin.painting.core.edit.fill]
@@ -23,14 +23,6 @@
   [_ event-map]
   (dispatch/viewport-event event-map))
 
-(defmethod dispatch/tool-event :brush
-  [_ event-map]
-  (case (:type event-map)
-    :press :brush-tool/press
-    :drag :brush-tool/drag
-    :release :brush-tool/release
-    :move :brush-tool/move
-    nil))
 
 (defmethod dispatch/tool-event :vector-brush
   [_ event-map]

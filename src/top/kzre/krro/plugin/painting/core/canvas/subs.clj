@@ -43,6 +43,11 @@
   :current-tool
   record/current-tool)
 
+(rf/reg-sub
+  store/app-id
+  :current-layer
+  record/current-layer)
+
 ;; 当前光标位置
 (rf/reg-sub
   store/app-id
