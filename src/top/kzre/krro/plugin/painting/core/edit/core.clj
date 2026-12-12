@@ -1,7 +1,7 @@
 (ns top.kzre.krro.plugin.painting.core.edit.core
   (:require
     [top.kzre.krro.plugin.painting.core.edit.effects]
-    [top.kzre.krro.plugin.painting.core.edit.viewport]
+
     [top.kzre.krro.plugin.painting.core.edit.dispatch :as dispatch]
     [top.kzre.krro.plugin.painting.core.edit.commands]
    [top.kzre.krro.plugin.painting.core.edit.move]))

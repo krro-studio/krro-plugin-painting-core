@@ -13,6 +13,7 @@
   "光栅数据表"
   [] :krro.painting/raster)
 
+;; TODO 放弃侧表，使用虚拟序列化
 ;; 注册保护键
 (proj/register-protected-key! (raster-table-key))
 
