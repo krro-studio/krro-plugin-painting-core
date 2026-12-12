@@ -5,7 +5,6 @@
     [top.kzre.krro.canvas.perspective.core :as perspective]
     [top.kzre.krro.core.reframe.core :as rf]
     [top.kzre.krro.plugin.painting.core.record :as record]
-    [top.kzre.krro.plugin.painting.core.state :as state]
     [top.kzre.krro.plugin.painting.core.store :as store]))
 
 
@@ -15,15 +14,6 @@
     (let [record (:record cofx)
           current-layer-id (record/current-layer-id record)]
       {:dispatch [:oplog/new-raster-layer
-                  record-id current-layer-id
-                  {:undo? true}]})))
-
-(rf/reg-event-fx
-  store/app-id :new-vector-layer
-  (fn [cofx [_ record-id]]
-    (let [record (:record cofx)
-          current-layer-id (record/current-layer-id record)]
-      {:dispatch [:oplog/new-vector-layer
                   record-id current-layer-id
                   {:undo? true}]})))
 
@@ -85,13 +75,6 @@
       {:record record
        :fx [[:log-info (str "Current layers of " record-id ": " layers)]]})))
 
-(rf/reg-event-fx
-  store/app-id :duplicate-vector-layer
-  (fn [cofx [_ record-id]]                         ;; 解构事件向量
-    (let [record (:record cofx)
-          layers (-> record :canvas-data :layers)]
-      {:record record
-       :fx [[:log-info (str "Current layers of " record-id ": " layers)]]})))
 
 
 (rf/reg-event-fx

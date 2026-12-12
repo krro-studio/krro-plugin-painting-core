@@ -1,8 +1,6 @@
 (ns top.kzre.krro.plugin.painting.core.layer.tiles
   (:require [top.kzre.krro.canvas.core.layer.group :as group]
             [top.kzre.krro.canvas.core.layer.path :as layer.path]
-            [top.kzre.krro.plugin.painting.core.project.vector-layer :as pv]
-            [top.kzre.krro.canvas.vector.core :as cv]
             [top.kzre.krro.canvas.core.layer.util :as lu])
   (:import (top.kzre.krro.canvas.core.layer LayerUtils)
            (top.kzre.krro.util.tile TiledCanvas)))
@@ -14,18 +12,9 @@
 ;; 默认返回nil，表示无法计算.
 (defmethod layer-tiles :default [_ _] nil)
 
-;; 默认返回nil，表示无法计算.
 (defmethod layer-tiles :raster [layer _]
   (when-let [^TiledCanvas canvas (:canvas layer)]
     (set (.getTiles canvas))))
-
-(defmethod layer-tiles :vector [layer _]
-  (reduce
-    (fn [acc p]
-      (into acc (pv/path-tiles p)))
-    #{}
-    (vals (cv/paths layer))))
-
 
 (defn global-tiles
   [layers layer-path tile-size]

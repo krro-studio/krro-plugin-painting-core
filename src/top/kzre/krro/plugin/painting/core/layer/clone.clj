@@ -11,7 +11,6 @@
   (let [canvas (:canvas layer)]
     (assoc layer :canvas (.copy ^TiledCanvas canvas))))
 
-
 (defmethod clone-layer :group
   [layer]
   (update layer :layers

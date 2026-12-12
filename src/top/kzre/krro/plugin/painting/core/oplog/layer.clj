@@ -4,7 +4,6 @@
    [top.kzre.krro.canvas.core.layer.group :as group]
    [top.kzre.krro.canvas.core.layer.path :as layer.path]
    [top.kzre.krro.canvas.raster.core :as raster]
-   [top.kzre.krro.canvas.vector.core :as vector]
    [top.kzre.krro.core.reframe.core :as rf]
    [top.kzre.krro.core.util.tree-path :as tp]
    [top.kzre.krro.plugin.painting.core.changes.layer :as changes.layer]
@@ -14,7 +13,7 @@
    [top.kzre.krro.plugin.painting.core.record :as record]
    [top.kzre.krro.plugin.painting.core.store :as store]))
 
-(defn- new-layer-path
+(defn new-layer-path
   "新建图层时候要插入的路径"
   [record layer-id]
   (let [layers (record/layers record)]
@@ -34,15 +33,6 @@
           target-path (new-layer-path record layer-id)
           new-layer (raster/make-raster-layer pc/global-tile-size)
           op (changes.layer/new-raster-layer target-path new-layer)]
-      {:dispatch [:oplog/log record-id op ctx]})))
-
-(rf/reg-event-fx
-  store/app-id :oplog/new-vector-layer
-  (fn [cofx [_ record-id layer-id ctx]]
-    (let [record (:record cofx)
-          target-path (new-layer-path record layer-id)
-          new-layer (vector/make-vector-layer :antialias false)
-          op (changes.layer/new-persistent-layer target-path new-layer)]
       {:dispatch [:oplog/log record-id op ctx]})))
 
 (defn- group-safe-paths?
