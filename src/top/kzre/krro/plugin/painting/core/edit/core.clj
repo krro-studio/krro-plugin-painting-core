@@ -3,11 +3,7 @@
     [top.kzre.krro.plugin.painting.core.edit.effects]
     [top.kzre.krro.plugin.painting.core.edit.viewport]
     [top.kzre.krro.plugin.painting.core.edit.dispatch :as dispatch]
-
-    [top.kzre.krro.plugin.painting.core.edit.vector-brush]
     [top.kzre.krro.plugin.painting.core.edit.commands]
-    [top.kzre.krro.plugin.painting.core.edit.fill]
-    [top.kzre.krro.plugin.painting.core.edit.anchor.core]
    [top.kzre.krro.plugin.painting.core.edit.move]))
 
 ;; 静态分派表
@@ -23,29 +19,3 @@
   [_ event-map]
   (dispatch/viewport-event event-map))
 
-
-(defmethod dispatch/tool-event :vector-brush
-  [_ event-map]
-  (case (:type event-map)
-    :press :vector-brush-tool/press
-    :drag :vector-brush-tool/drag
-    :release :vector-brush-tool/release
-    nil))
-
-(defmethod dispatch/tool-event :fill
-  [_ event-map]
-  (case (:type event-map)
-    :release :fill-tool/release
-    nil))
-
-;; 锚点拖动为固定分派 :new-path/bezier
-(defmethod dispatch/tool-event :anchor
-  [_ {:keys [type modifiers] :as event-map}]
-  (case type
-    :press
-    (if (:ctrl modifiers)
-      :anchor-new-path/bezier
-     :anchor-translate/press)
-    :drag :anchor-translate/drag
-    :release :anchor-translate/release
-    nil))

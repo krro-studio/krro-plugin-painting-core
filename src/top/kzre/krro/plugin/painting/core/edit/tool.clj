@@ -45,7 +45,8 @@
       (let [record (get-in context [:coeffects :record])]
         (if-let [old-tool-data (get record (tool-date-key))]
           (let [tool-data? (satisfies? IToolData old-tool-data)
-                specified-type? (instance? state-clz old-tool-data)]
+                specified-type? (when state-clz
+                                  (instance? state-clz old-tool-data))]
             (when (and tool-data? (not specified-type?))
               (cleanup! old-tool-data context))
             (if specified-type?
