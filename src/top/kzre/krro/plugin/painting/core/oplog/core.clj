@@ -4,7 +4,6 @@
     [top.kzre.krro.plugin.painting.core.oplog.effects]
     [top.kzre.krro.plugin.painting.core.oplog.raster-layer]
     [top.kzre.krro.plugin.painting.core.oplog.path]
-    [top.kzre.krro.plugin.painting.core.oplog.fit-segment-free]
-    [top.kzre.krro.plugin.painting.core.oplog.width]
+
     [top.kzre.krro.plugin.painting.core.oplog.layer]
     ))
