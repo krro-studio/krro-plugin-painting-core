@@ -3,7 +3,6 @@
     [top.kzre.krro.plugin.painting.core.oplog.events]
     [top.kzre.krro.plugin.painting.core.oplog.effects]
     [top.kzre.krro.plugin.painting.core.oplog.raster-layer]
-    [top.kzre.krro.plugin.painting.core.oplog.path]
 
     [top.kzre.krro.plugin.painting.core.oplog.layer]
     ))

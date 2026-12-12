@@ -321,6 +321,7 @@
 
 (defn diff-spec [] diff-spec*)
 
+;; TODO 把矢量图层，整个定义拉出去
 (defn diff!
   "执行diff迁移到新图"
   [^ComputingGraph old-graph ^ComputingGraph new-graph changes]
