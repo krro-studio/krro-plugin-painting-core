@@ -3,7 +3,7 @@
     [top.kzre.krro.canvas.vector.core :as cv]
     [top.kzre.krro.plugin.painting.core.record :as record]))
 
-
+;; TODO vector-layer 层重用
 (defn rollback-effect
   [record layer-backup]
   (let [{:keys [canvas-id layer-id layer]} (record/layer-context record)]

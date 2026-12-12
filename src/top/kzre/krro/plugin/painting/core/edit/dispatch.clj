@@ -40,15 +40,16 @@
          (assoc-in [:tool-data] nil)
          (record/assoc-current-tool tool-id))}))
 
+(defn flush-overlay-handler [cofx [_ _ _ frame]]
+  (let [ctx (:krro.painting/tool-context cofx)
+        record (:record cofx)
+        tool-data (get-in record [:tool-data])]
+    (when tool-data
+      {:fx [[:tool/flush-overlay
+             (tool/overlay tool-data ctx)
+             frame]]})))
 
 (rf/reg-event-fx
   store/app-id :tool/flush-overlay
   [(tool-context-interceptor)]
-  (fn [cofx [_ _ _ frame]]
-    (let [ctx (:krro.painting/tool-context cofx)
-          record (:record cofx)
-          tool-data (get-in record [:tool-data])]
-      (when tool-data
-        {:fx [[:tool/flush-overlay
-               (tool/overlay tool-data ctx)
-               frame]]}))))
+  flush-overlay-handler)
